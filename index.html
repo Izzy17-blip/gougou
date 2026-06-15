@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="勾勾是一個結合 Bingo 任務、等級、Streak 與行事曆的離線生活任務 Web App。">
+  <title>勾勾</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="主要導覽">
+      <div class="brand">
+        <div class="brand-mark">勾</div>
+        <div>
+          <h1>勾勾</h1>
+          <p>每天拉勾，完成一點。</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="功能分頁">
+        <button class="nav-item active" data-view="dashboard">儀表板</button>
+        <button class="nav-item" data-view="bingo">Bingo 任務</button>
+        <button class="nav-item" data-view="calendar">行事曆</button>
+      </nav>
+
+      <section class="level-card" aria-label="等級資訊">
+        <div class="level-row">
+          <span id="levelText">Lv1</span>
+          <strong id="titleText">新手</strong>
+        </div>
+        <div class="progress-track" aria-label="升級進度">
+          <div class="progress-bar" id="levelProgress"></div>
+        </div>
+        <small id="xpText">0 / 100 XP</small>
+      </section>
+
+      <section class="settings-panel" aria-label="偏好設定">
+        <label class="switch-row">
+          <span>深色模式</span>
+          <input type="checkbox" id="darkModeToggle">
+        </label>
+        <label>
+          主題顏色
+          <input type="color" id="accentPicker" value="#8a5a38">
+        </label>
+      </section>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="todayText">今天</p>
+          <h2 id="viewTitle">儀表板</h2>
+        </div>
+        <button class="primary-action" id="quickAddTask">新增任務</button>
+      </header>
+
+      <section class="view active" id="dashboardView" aria-labelledby="dashboardTitle">
+        <div class="section-heading">
+          <div>
+            <h3 id="dashboardTitle">生活儀表板</h3>
+            <p>先看今天要做什麼，統計資料收在下方菜單裡，畫面更乾淨。</p>
+          </div>
+        </div>
+
+        <div class="dashboard-columns">
+          <section class="panel">
+            <div class="panel-heading">
+              <h3>今日任務</h3>
+              <span id="todayTaskCount">0 項</span>
+            </div>
+            <div class="compact-list" id="todayTasks"></div>
+          </section>
+          <section class="panel dashboard-calendar-panel">
+            <div class="panel-heading">
+              <h3>月曆</h3>
+              <div class="mini-calendar-controls">
+                <button class="icon-button" id="dashboardPrevMonth" aria-label="上一個月">‹</button>
+                <span id="dashboardMonthLabel">2026 年 6 月</span>
+                <button class="icon-button" id="dashboardNextMonth" aria-label="下一個月">›</button>
+              </div>
+            </div>
+            <div class="weekday-grid mini-weekday-grid" aria-hidden="true">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div class="calendar-grid mini-calendar-grid" id="dashboardCalendarGrid"></div>
+          </section>
+        </div>
+
+        <section class="panel dashboard-upcoming">
+          <div class="panel-heading">
+            <h3>近期行程</h3>
+            <span id="upcomingCount">0 項</span>
+          </div>
+          <div class="compact-list" id="upcomingEvents"></div>
+        </section>
+
+        <details class="stats-menu">
+          <summary>
+            <span>
+              <strong>完成率與成就統計</strong>
+              <small>點開查看今日、本週、本月與 Streak</small>
+            </span>
+            <span class="summary-pill" id="summaryTodayRate">今日 0%</span>
+          </summary>
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span>今日完成率</span>
+              <strong id="todayRate">0%</strong>
+            </article>
+            <article class="stat-card">
+              <span>本週完成率</span>
+              <strong id="weekRate">0%</strong>
+            </article>
+            <article class="stat-card">
+              <span>本月完成率</span>
+              <strong id="monthRate">0%</strong>
+            </article>
+            <article class="stat-card">
+              <span>Bingo 次數</span>
+              <strong id="dashboardBingos">0</strong>
+            </article>
+            <article class="stat-card">
+              <span>總完成任務數</span>
+              <strong id="totalCompleted">0</strong>
+            </article>
+            <article class="stat-card">
+              <span>目前等級</span>
+              <strong id="dashboardLevel">Lv1</strong>
+            </article>
+            <article class="stat-card">
+              <span>任務 Streak</span>
+              <strong id="taskStreak">0 天</strong>
+            </article>
+            <article class="stat-card">
+              <span>Bingo Streak</span>
+              <strong id="bingoStreak">0 天</strong>
+            </article>
+          </div>
+        </details>
+      </section>
+
+      <section class="view" id="bingoView" aria-labelledby="bingoTitle">
+        <div class="section-heading split">
+          <div>
+            <h3 id="bingoTitle">Bingo 任務</h3>
+            <p>點擊格子完成任務；每個完成任務 +20 XP，每條 Bingo +50 XP。</p>
+          </div>
+          <div class="segmented" role="group" aria-label="棋盤大小">
+            <button data-size="3">3x3</button>
+            <button data-size="4">4x4</button>
+            <button data-size="5">5x5</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-box">
+            <span>搜尋</span>
+            <input type="search" id="taskSearch" placeholder="任務名稱、分類或日期">
+          </label>
+          <label>
+            分類
+            <select id="categoryFilter">
+              <option value="all">全部</option>
+            </select>
+          </label>
+          <button class="secondary-action" id="clearFilters">清除篩選</button>
+        </div>
+
+        <div class="bingo-layout">
+          <section class="panel board-panel">
+            <div class="board-summary">
+              <div>
+                <span>完成率</span>
+                <strong id="boardRate">0%</strong>
+              </div>
+              <div>
+                <span>已完成</span>
+                <strong id="boardDone">0 / 0</strong>
+              </div>
+              <div>
+                <span>Bingo</span>
+                <strong id="boardBingos">0</strong>
+              </div>
+            </div>
+            <div class="bingo-board" id="bingoBoard" aria-label="Bingo 棋盤"></div>
+          </section>
+
+          <section class="panel task-manager">
+            <div class="panel-heading">
+              <h3>任務清單</h3>
+              <button class="secondary-action" id="addTaskButton">新增</button>
+            </div>
+            <div class="task-list" id="taskList"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="calendarView" aria-labelledby="calendarTitle">
+        <div class="section-heading split">
+          <div>
+            <h3 id="calendarTitle">行事曆</h3>
+            <p>查看行程與任務截止日，點選日期管理當天安排。</p>
+          </div>
+          <button class="primary-action" id="addEventButton">新增行程</button>
+        </div>
+
+        <div class="calendar-layout">
+          <section class="panel calendar-panel">
+            <div class="calendar-header">
+              <button class="icon-button" id="prevMonth" aria-label="上一個月">‹</button>
+              <h3 id="monthLabel">2026 年 6 月</h3>
+              <button class="icon-button" id="nextMonth" aria-label="下一個月">›</button>
+            </div>
+            <div class="calendar-legend" aria-label="完成率顏色說明">
+              <span><i class="dot rate-full"></i>全部完成</span>
+              <span><i class="dot rate-half"></i>50% 以上</span>
+              <span><i class="dot rate-low"></i>1% - 49%</span>
+              <span><i class="dot rate-zero"></i>0%</span>
+            </div>
+            <div class="weekday-grid" aria-hidden="true">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </section>
+
+          <aside class="panel day-panel">
+            <div class="panel-heading">
+              <div>
+                <h3 id="selectedDateTitle">選取日期</h3>
+                <p id="selectedDateSubtitle">查看任務與行程</p>
+              </div>
+            </div>
+            <div class="day-section">
+              <label class="day-note-label" for="dayNote">
+                日期備註
+                <textarea id="dayNote" rows="5" maxlength="500" placeholder="點選日期後可直接在這裡記錄想法、待辦或提醒。"></textarea>
+              </label>
+              <p class="note-status" id="noteStatus">自動儲存</p>
+            </div>
+            <div class="day-section">
+              <h4>截止任務</h4>
+              <div class="compact-list" id="dayTasks"></div>
+            </div>
+            <div class="day-section">
+              <h4>行程</h4>
+              <div class="compact-list" id="dayEvents"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="modal" id="taskModal">
+    <form method="dialog" id="taskForm">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">新增任務</h3>
+        <button type="button" class="icon-button close-modal" data-close="taskModal">×</button>
+      </div>
+      <input type="hidden" id="taskId">
+      <label>
+        任務名稱
+        <input type="text" id="taskTitle" maxlength="60" required placeholder="例如：閱讀 20 分鐘">
+      </label>
+      <label>
+        分類
+        <input type="text" id="taskCategory" maxlength="24" placeholder="例如：健康、學習、工作">
+      </label>
+      <label>
+        截止日期
+        <input type="date" id="taskDueDate">
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="secondary-action" data-close="taskModal">取消</button>
+        <button type="submit" class="primary-action">儲存任務</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal" id="eventModal">
+    <form method="dialog" id="eventForm">
+      <div class="modal-header">
+        <h3 id="eventModalTitle">新增行程</h3>
+        <button type="button" class="icon-button close-modal" data-close="eventModal">×</button>
+      </div>
+      <input type="hidden" id="eventId">
+      <label>
+        標題
+        <input type="text" id="eventTitle" maxlength="60" required placeholder="例如：專案會議">
+      </label>
+      <label>
+        日期
+        <input type="date" id="eventDate" required>
+      </label>
+      <label>
+        時間
+        <input type="time" id="eventTime">
+      </label>
+      <label>
+        備註
+        <textarea id="eventNote" rows="4" maxlength="240" placeholder="地點、連結或準備事項"></textarea>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="secondary-action" data-close="eventModal">取消</button>
+        <button type="submit" class="primary-action">儲存行程</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
